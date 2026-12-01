@@ -28,6 +28,7 @@ model User {
   isGuest        Boolean            @default(false)
   createdAt      DateTime           @default(now())
   stocks         Stock[]
+  sales          Sale[]
   settings       PortfolioSettings?
 }
 
@@ -48,6 +49,25 @@ model Stock {
   lastPriceUpdate DateTime?
 
   @@unique([userId, ticker])
+  @@index([userId])
+}
+
+/// One recorded sell, kept for realised profit and loss. Name and ticker are
+/// copied rather than linked to Stock, so selling out and deleting a holding
+/// doesn't erase its history.
+model Sale {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ticker   String
+  name     String
+  shares   Int
+  /// Sell price per share, INR.
+  price    Float
+  /// Average buy price when sold; 0 means it was never entered, so P&L is unknown.
+  buyPrice Float
+  soldAt   DateTime @default(now())
+
   @@index([userId])
 }
 

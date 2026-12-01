@@ -115,7 +115,7 @@ export function AddStockDialog({ triggerLabel }: { triggerLabel?: string }) {
                 name="targetPct"
                 type="number"
                 inputMode="decimal"
-                step="0.5"
+                step="any"
                 min="0"
                 defaultValue={5}
                 className="mt-1.5 font-mono"
@@ -144,7 +144,7 @@ export function AddStockDialog({ triggerLabel }: { triggerLabel?: string }) {
                 type="number"
                 inputMode="decimal"
                 min="0"
-                step="0.05"
+                step="any"
                 defaultValue={0}
                 className="mt-1.5 font-mono"
               />

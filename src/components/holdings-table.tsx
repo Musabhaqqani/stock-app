@@ -112,7 +112,7 @@ export function HoldingsTable({ rows }: { rows: HoldingRow[] }) {
                     id={row.id}
                     field="price"
                     value={row.price}
-                    step="0.05"
+                    step="any"
                     label={`Price for ${row.name}`}
                     prefix="₹"
                     align="left"
@@ -145,7 +145,7 @@ export function HoldingsTable({ rows }: { rows: HoldingRow[] }) {
                     id={row.id}
                     field="buyPrice"
                     value={row.buyPrice}
-                    step="0.05"
+                    step="any"
                     label={`Buy price for ${row.name}`}
                     prefix="₹"
                     align="left"
@@ -161,7 +161,7 @@ export function HoldingsTable({ rows }: { rows: HoldingRow[] }) {
                     id={row.id}
                     field="targetPct"
                     value={row.targetPct}
-                    step="0.5"
+                    step="any"
                     label={`Target percent for ${row.name}`}
                     align="left"
                     className="w-full"
@@ -244,7 +244,7 @@ export function HoldingsTable({ rows }: { rows: HoldingRow[] }) {
                       id={row.id}
                       field="price"
                       value={row.price}
-                      step="0.05"
+                      step="any"
                       label={`Price for ${row.name}`}
                       className="w-24"
                     />
@@ -270,7 +270,7 @@ export function HoldingsTable({ rows }: { rows: HoldingRow[] }) {
                       id={row.id}
                       field="buyPrice"
                       value={row.buyPrice}
-                      step="0.05"
+                      step="any"
                       label={`Buy price for ${row.name}`}
                       className="w-24"
                     />
@@ -289,7 +289,7 @@ export function HoldingsTable({ rows }: { rows: HoldingRow[] }) {
                       id={row.id}
                       field="targetPct"
                       value={row.targetPct}
-                      step="0.5"
+                      step="any"
                       label={`Target percent for ${row.name}`}
                       className="w-14"
                     />

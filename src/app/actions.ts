@@ -88,27 +88,48 @@ export async function updateStockAction(formData: FormData) {
   revalidatePath("/holdings");
 }
 
-/** Records a buy (re-averages the buy price) or a sell (keeps it). */
+/**
+ * Records a buy (re-averages the buy price) or a sell (keeps it, and logs the
+ * sale at the current average so realised P&L survives the holding).
+ */
 export async function recordTradeAction(formData: FormData) {
   const user = await requireUser();
   const id = String(formData.get("id") ?? "");
   const qty = Math.round(parseNumber(formData.get("qty")));
   const price = parseNumber(formData.get("price"));
   const sell = formData.get("side") === "sell";
-  if (!id || qty <= 0 || (!sell && price <= 0)) return;
+  if (!id || qty <= 0 || price <= 0) return;
 
   // ponytail: read-then-write, not atomic; fine for one person editing their own rows.
   const stock = await prisma.stock.findFirst({ where: { id, userId: user.id } });
   if (!stock) return;
 
-  await prisma.stock.updateMany({
-    where: { id, userId: user.id },
-    data: sell
-      ? sellOut(stock.shares, stock.buyPrice, qty)
-      : averageIn(stock.shares, stock.buyPrice, qty, price),
-  });
+  const where = { id, userId: user.id };
+  if (sell) {
+    const sold = Math.min(qty, stock.shares);
+    if (sold === 0) return;
+    await prisma.$transaction([
+      prisma.stock.updateMany({ where, data: sellOut(stock.shares, stock.buyPrice, sold) }),
+      prisma.sale.create({
+        data: {
+          userId: user.id,
+          ticker: stock.ticker,
+          name: stock.name,
+          shares: sold,
+          price,
+          buyPrice: stock.buyPrice,
+        },
+      }),
+    ]);
+  } else {
+    await prisma.stock.updateMany({
+      where,
+      data: averageIn(stock.shares, stock.buyPrice, qty, price),
+    });
+  }
   revalidatePath("/");
   revalidatePath("/holdings");
+  revalidatePath("/pnl");
 }
 
 export async function deleteStockAction(formData: FormData) {

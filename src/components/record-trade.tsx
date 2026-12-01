@@ -11,7 +11,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { averageIn, formatINR, sellOut } from "@/lib/calc";
+import { toast } from "sonner";
+import { averageIn, formatINR, realisedPnl, sellOut } from "@/lib/calc";
 import { cn } from "@/lib/utils";
 
 /** Log a buy or a sell; shares and the average buy price update together. */
@@ -43,9 +44,10 @@ export function RecordTrade({
         ? sellOut(shares, buyPrice, q)
         : averageIn(shares, buyPrice, q, p)
       : null;
-  const pnl = sell && q > 0 && p > 0 && buyPrice > 0
-    ? (p - buyPrice) * Math.min(q, shares)
-    : null;
+  const pnl =
+    sell && q > 0 && p > 0
+      ? (realisedPnl({ shares: Math.min(q, shares), price: p, buyPrice })?.pnl ?? null)
+      : null;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -66,6 +68,7 @@ export function RecordTrade({
           action={(fd) =>
             start(async () => {
               await recordTradeAction(fd);
+              if (sell) toast.success("Sale saved to Realised P&L.");
               setQty("");
               setOpen(false);
             })
@@ -120,8 +123,8 @@ export function RecordTrade({
                 type="number"
                 inputMode="decimal"
                 min="0.01"
-                step="0.05"
-                required={!sell}
+                step="any"
+                required
                 value={at}
                 onChange={(e) => setAt(e.target.value)}
                 className="mt-1 font-mono"

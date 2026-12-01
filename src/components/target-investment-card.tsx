@@ -37,7 +37,7 @@ export function TargetInvestmentCard({ value }: { value: number }) {
             name="totalInvestmentTarget"
             type="number"
             min="0"
-            step="1000"
+            step="any"
             defaultValue={value}
             disabled={pending}
             aria-label="Total investment target in rupees"
