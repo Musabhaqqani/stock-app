@@ -35,6 +35,7 @@ Next.js App Router with shadcn/ui. Server components by default; client componen
 |---|---|
 | `/` | Dashboard — metric cards + buy-next ranking |
 | `/holdings` | Charts + editable holdings table + add dialog |
+| `/pnl` | Realised profit/loss — every sale logged by the ⇄ trade button |
 | `/users` | Admin-only user management |
 | `/login` | Outside the group; the only unauthenticated page |
 
@@ -88,6 +89,8 @@ Fallback is **per ticker**: whatever Upstox doesn't return is asked of Yahoo. Bo
 **Portfolios are personal: new users start with zero holdings.** Nothing is seeded, by either the admin UI or `user:add` — every holding on a dashboard is one that user added. `SEED_STOCKS` in [seed-data.ts](src/lib/seed-data.ts) exists only as the historical bootstrap for the first account; do not wire it into user creation. Empty states on both `/` and `/holdings` route people to the stock search.
 
 **Adding a holding goes through NSE search.** [searchStocks()](src/lib/prices.ts) queries the provider's symbol endpoint and keeps only `NSI` (NSE) equities — a match on another exchange would price in the wrong currency. [searchStocksAction](src/app/(app)/search-actions.ts) sits behind `requireUser()` so the app can't be used as an open search relay. Manual ticker entry still works for anything the provider doesn't list.
+
+**Sales are logged, not derived.** Selling through the ⇄ button writes a `Sale` row (shares, sell price, the average buy price at that moment) in the same transaction as the share update. `Sale` copies name and ticker instead of linking to `Stock`, so deleting a sold-out holding keeps its history. Sales ride along in `loadSession`'s single query. Editing a share count inline does *not* log a sale — only the trade button does.
 
 **Multi-user scoping:** `Stock` and `PortfolioSettings` are keyed by `userId`. Mutations re-derive the user from the session and scope writes with `updateMany`/`deleteMany` on `{ id, userId }`, so a forged id from a form is a no-op rather than a cross-user write. Never trust a user id arriving in a FormData.
 

@@ -171,3 +171,22 @@ export function sellOut(
   const left = Math.max(shares - qty, 0);
   return { shares: left, buyPrice: left > 0 ? buyPrice : 0 };
 }
+
+export type SaleLike = { shares: number; price: number; buyPrice: number };
+
+/** Profit on one sale and its return on cost; null when the buy price was unknown. */
+export function realisedPnl(
+  sale: SaleLike,
+): { pnl: number; pct: number } | null {
+  if (sale.buyPrice <= 0) return null;
+  return {
+    pnl: (sale.price - sale.buyPrice) * sale.shares,
+    pct: ((sale.price - sale.buyPrice) / sale.buyPrice) * 100,
+  };
+}
+
+/** Summed profit over sales with a known cost; null if none had one. */
+export function totalRealised(sales: SaleLike[]): number | null {
+  const known = sales.map(realisedPnl).filter((r) => r !== null);
+  return known.length ? known.reduce((sum, r) => sum + r.pnl, 0) : null;
+}

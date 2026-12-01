@@ -33,6 +33,9 @@ export const loadSession = cache(async () => {
       isAdmin: true,
       settings: { select: { totalInvestmentTarget: true } },
       stocks: { orderBy: [{ targetPct: "desc" }, { name: "asc" }] },
+      // ponytail: every page carries the full sale history so /pnl stays one
+      // query; split it into its own query if the list grows into thousands.
+      sales: { orderBy: { soldAt: "desc" } },
     },
   });
 });

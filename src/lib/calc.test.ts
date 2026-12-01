@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageIn, sellOut, buildPortfolioView, buyNextRanking, type Holding } from "./calc";
+import { averageIn, sellOut, buildPortfolioView, buyNextRanking, realisedPnl, totalRealised, type Holding } from "./calc";
 
 function holding(overrides: Partial<Holding> = {}): Holding {
   return {
@@ -159,5 +159,33 @@ describe("sellOut", () => {
   it("keeps the average and clamps at zero", () => {
     expect(sellOut(10, 90, 4)).toEqual({ shares: 6, buyPrice: 90 });
     expect(sellOut(10, 90, 15)).toEqual({ shares: 0, buyPrice: 0 });
+  });
+});
+
+describe("realisedPnl", () => {
+  it("measures profit and return against the average cost", () => {
+    expect(realisedPnl({ shares: 4, price: 150, buyPrice: 100 })).toEqual({ pnl: 200, pct: 50 });
+    expect(realisedPnl({ shares: 2, price: 80, buyPrice: 100 })).toEqual({ pnl: -40, pct: -20 });
+  });
+
+  it("is unknown when no buy price was entered", () => {
+    expect(realisedPnl({ shares: 4, price: 150, buyPrice: 0 })).toBeNull();
+  });
+});
+
+describe("totalRealised", () => {
+  it("sums only sales with a known cost", () => {
+    expect(
+      totalRealised([
+        { shares: 4, price: 150, buyPrice: 100 },
+        { shares: 2, price: 80, buyPrice: 100 },
+        { shares: 9, price: 999, buyPrice: 0 },
+      ]),
+    ).toBe(160);
+  });
+
+  it("is null when no sale has a known cost", () => {
+    expect(totalRealised([])).toBeNull();
+    expect(totalRealised([{ shares: 1, price: 10, buyPrice: 0 }])).toBeNull();
   });
 });
